@@ -132,7 +132,13 @@ namespace ArcaneOnyx.MeshGizmos
 
         /// <summary>The cache key of a label: the font matters too, because the mesh holds that font's atlas UVs.</summary>
         internal static string KeyOf(string text, Font font, float size)
-            => font.GetInstanceID() + ":" + size.ToString("0.###") + ":" + text;
+            => IdOf(font) + ":" + size.ToString("0.###") + ":" + text;
+
+#if UNITY_6000_4_OR_NEWER
+        private static string IdOf(Font font) => font.GetEntityId().ToString();
+#else
+        private static string IdOf(Font font) => font.GetInstanceID().ToString();
+#endif
 
         /// <summary>A label drawn again this frame without being rebuilt: keeps its mesh out of eviction.</summary>
         internal static void MarkUsed(string key) => cache.MarkUsed(key, Time.frameCount);
